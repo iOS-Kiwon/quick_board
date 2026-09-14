@@ -26,19 +26,23 @@ class ScoreSheetTable extends StatelessWidget {
 
     final rows = [
       _headerRow(players, l),
-      ...YachtCategory.values.where((c) => c.isUpper).map(
-        (cat) => _categoryRow(cat, players, l, context),
+      ...YachtCategory.values
+          .where((c) => c.isUpper)
+          .map((cat) => _categoryRow(cat, players, l, context)),
+      _autoRow(
+        l.upperSubtotal,
+        players,
+        (i) => state.upperSubtotal(i).toString(),
+        isSubtotal: true,
       ),
-      _autoRow(l.upperSubtotal, players, (i) => state.upperSubtotal(i).toString(), isSubtotal: true),
       _autoRow(l.bonusLabel, players, (i) {
         final b = state.bonus(i);
         return b > 0 ? '+$b' : '0';
       }, isBonus: true),
       const Divider(height: 1, thickness: 1, color: YachtColors.border),
-      ...YachtCategory.values.where((c) => !c.isUpper).map(
-        (cat) => _categoryRow(cat, players, l, context),
-      ),
-      _autoRow(l.totalScore, players, (i) => state.totalScore(i).toString(), isTotal: true),
+      ...YachtCategory.values
+          .where((c) => !c.isUpper)
+          .map((cat) => _categoryRow(cat, players, l, context)),
     ];
 
     return SingleChildScrollView(
@@ -49,10 +53,7 @@ class ScoreSheetTable extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: constraints.maxWidth),
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: rows,
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: rows),
             ),
           ),
         ),
@@ -65,9 +66,18 @@ class ScoreSheetTable extends StatelessWidget {
       color: YachtColors.card,
       child: Row(
         children: [
-          _cell(l.headerCategory, width: _categoryColWidth, style: YachtTextStyles.tableHeader),
+          _cell(
+            l.headerCategory,
+            width: _categoryColWidth,
+            style: YachtTextStyles.tableHeader,
+          ),
           ...players.map(
-            (name) => _cell(name, width: _playerColWidth, style: YachtTextStyles.tableHeader, overflow: true),
+            (name) => _cell(
+              name,
+              width: _playerColWidth,
+              style: YachtTextStyles.tableHeader,
+              overflow: true,
+            ),
           ),
         ],
       ),
@@ -82,11 +92,17 @@ class ScoreSheetTable extends StatelessWidget {
   ) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: YachtColors.border, width: 0.5)),
+        border: Border(
+          bottom: BorderSide(color: YachtColors.border, width: 0.5),
+        ),
       ),
       child: Row(
         children: [
-          _cell(_categoryName(cat, l), width: _categoryColWidth, style: YachtTextStyles.categoryName),
+          _cell(
+            _categoryName(cat, l),
+            width: _categoryColWidth,
+            style: YachtTextStyles.categoryName,
+          ),
           ...List.generate(players.length, (i) {
             final score = state.scores[i]?[cat];
             return GestureDetector(
@@ -105,7 +121,6 @@ class ScoreSheetTable extends StatelessWidget {
     String Function(int) getValue, {
     bool isSubtotal = false,
     bool isBonus = false,
-    bool isTotal = false,
   }) {
     Color bg = YachtColors.background;
     TextStyle style = YachtTextStyles.body;
@@ -116,9 +131,6 @@ class ScoreSheetTable extends StatelessWidget {
     } else if (isBonus) {
       bg = const Color(0xFF1A1500);
       style = YachtTextStyles.bonus;
-    } else if (isTotal) {
-      bg = const Color(0xFF1A0808);
-      style = YachtTextStyles.heading;
     }
 
     return Container(
@@ -149,7 +161,10 @@ class ScoreSheetTable extends StatelessWidget {
           alignment: Alignment.center,
           child: score == null
               ? Text('—', style: YachtTextStyles.bodyDim.copyWith(fontSize: 14))
-              : Text('$score', style: YachtTextStyles.score.copyWith(fontSize: 15)),
+              : Text(
+                  '$score',
+                  style: YachtTextStyles.score.copyWith(fontSize: 15),
+                ),
         ),
       ),
     );

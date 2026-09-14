@@ -9,9 +9,9 @@ Quick Board 저장소 안의 Flutter 앱들을 실행/빌드하는 방법입니�
 |---|---|---|
 | 앱 ID | `skulking` | `yacht` |
 | 앱 경로 | `quick-board-flutter/apps/skulking` | `quick-board-flutter/apps/yacht` |
-| 지원 플랫폼 | iOS, Android | **iOS 전용** |
+| 지원 플랫폼 | iOS, Android | iOS, Android |
 | Bundle ID / applicationId | `com.quickboard.skulking` | `com.quickboard.yacht` |
-| 출시 버전 파일 | `release_versions/android.txt`, `ios.txt` | `release_versions/ios.txt` |
+| 출시 버전 파일 | `release_versions/android.txt`, `ios.txt` | `release_versions/android.txt`, `ios.txt` |
 
 `quick-board-flutter/apps/` 아래에 `pubspec.yaml`이 있는 폴더를 앱으로 인식합니다.
 새 앱을 추가하면 두 스크립트의 선택 목록에 자동으로 나타납니다.
@@ -49,6 +49,7 @@ APP=yacht ./build.sh ios release    # 환경 변수로 지정
 
 ./build.sh skulking android release   # 심사 제출용: 버전 입력 -> Play AAB -> 버전 커밋
 ./build.sh skulking ios release       # 심사 제출용: 버전 입력 -> App Store IPA -> 버전 커밋
+./build.sh yacht android release      # 요트다이스 Play AAB
 ./build.sh yacht ios release          # 요트다이스 App Store IPA
 ```
 
@@ -61,6 +62,7 @@ APP=yacht ./build.sh ios release    # 환경 변수로 지정
 ./run.sh all                     # 앱 선택 -> iOS + Android 동시 실행
 
 ./run.sh yacht ios               # 요트다이스를 첫 iOS 기기에서
+./run.sh yacht android           # 요트다이스를 첫 Android 기기/에뮬레이터에서
 ./run.sh skulking R5CX937DAHV    # 특정 기기 ID로
 
 MODE=debug ./run.sh yacht ios    # debug/profile/release 선택
@@ -72,9 +74,8 @@ SHOW_ADMOB=false ./run.sh yacht  # 광고 OFF로 실행
 > 기본값인 release 모드로 실행할 수 없습니다. 스크립트가 이 경우를 감지해
 > 빌드 전에 안내하고 중단합니다.
 
-> 요트다이스에 `android` 대상을 지정하면 스크립트가 iOS 전용 앱이라고 알리고 멈춥니다.
 > `./run.sh yacht all`이나 `./build.sh yacht`처럼 전체 대상을 고르면
-> 지원하는 플랫폼만 골라서 처리합니다.
+> 요트다이스도 iOS와 Android 대상을 모두 처리합니다.
 
 ## 사전 준비
 
@@ -94,15 +95,17 @@ export PATH="/opt/homebrew/bin:$PATH"
 iOS 의존성은 Swift Package Manager로 관리합니다. CocoaPods는 쓰지 않으므로
 `pod install`이 필요 없습니다. 패키지는 첫 빌드 때 Xcode가 내려받습니다.
 
-## Android (스컬킹 전용)
-
-요트다이스에는 `android` 폴더가 없습니다.
+## Android
 
 ### 실행
 
 ```bash
 cd quick-board-flutter/apps/skulking
 flutter devices
+flutter run --release -d "<device-id>"
+
+# 요트다이스도 같은 방식으로 실행할 수 있습니다.
+cd ../yacht
 flutter run --release -d "<device-id>"
 ```
 
@@ -251,14 +254,18 @@ iOS는 Dart 패키지 없이 네이티브만 씁니다. Xcode 프로젝트에 fi
 Swift Package로 붙이고 `FirebaseAnalytics` 제품을 앱 타깃에 링크한 뒤,
 `AppDelegate.swift`에서 `FirebaseApp.configure()`를 호출합니다.
 
-## 스플래시와 앱 아이콘 (스컬킹 Android)
+## 스플래시와 앱 아이콘 (Android)
 
 Android 앱 아이콘:
 
 - `quick-board-flutter/apps/skulking/android/app/src/main/res/mipmap-*/ic_launcher.png`
+- `quick-board-flutter/apps/yacht/android/app/src/main/res/mipmap-*/ic_launcher.png`
 - Android 8+ adaptive icon:
   - `quick-board-flutter/apps/skulking/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
   - `quick-board-flutter/apps/skulking/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
+
+요트다이스의 Android 프로젝트는 `flutter create --platforms=android .`로 생성된 기본 아이콘을
+사용합니다. 출시 전에는 요트다이스용 아이콘과 앱 이름을 별도로 교체해야 합니다.
 
 스플래시 배경색:
 

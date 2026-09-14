@@ -7,7 +7,7 @@ set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPS_DIR="$ROOT_DIR/quick-board-flutter/apps"
 MODE="${MODE:-release}"
-SHOW_ADMOB="${SHOW_ADMOB:-true}"
+SHOW_ADMOB="${SHOW_ADMOB:-false}"
 
 export PATH="/Users/yee/Programs/flutter/bin:/opt/homebrew/bin:$PATH"
 

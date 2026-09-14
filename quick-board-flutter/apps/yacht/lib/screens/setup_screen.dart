@@ -59,7 +59,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 10),
           child: YachtButton(label: l.startGame, onPressed: _startGame),
         ),
       ),
@@ -88,7 +88,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     child: Column(
                       children: List.generate(_playerCount, (i) {
                         return Padding(
-                          padding: EdgeInsets.only(bottom: i < _playerCount - 1 ? 10 : 0),
+                          padding: EdgeInsets.only(
+                            bottom: i < _playerCount - 1 ? 10 : 0,
+                          ),
                           child: FocusTraversalOrder(
                             order: NumericFocusOrder(i.toDouble()),
                             child: TextField(
@@ -145,12 +147,18 @@ class _PlayerCountRow extends StatelessWidget {
         const Spacer(),
         IconButton(
           onPressed: onDecrement,
-          icon: const Icon(Icons.remove_circle_outline, color: YachtColors.primary),
+          icon: const Icon(
+            Icons.remove_circle_outline,
+            color: YachtColors.primary,
+          ),
         ),
         Text('$count', style: YachtTextStyles.heading),
         IconButton(
           onPressed: onIncrement,
-          icon: const Icon(Icons.add_circle_outline, color: YachtColors.primary),
+          icon: const Icon(
+            Icons.add_circle_outline,
+            color: YachtColors.primary,
+          ),
         ),
       ],
     );

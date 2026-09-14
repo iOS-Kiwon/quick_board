@@ -39,11 +39,17 @@ class ScoreScreen extends ConsumerWidget {
               child: ScoreSheetTable(
                 state: state,
                 onCategoryTap: (playerIndex, category) => _openScoreInput(
-                    context, ref, state, playerIndex, category, l),
+                  context,
+                  ref,
+                  state,
+                  playerIndex,
+                  category,
+                  l,
+                ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
               child: YachtButton(
                 label: l.endGame,
                 onPressed: () => context.go('/result'),
@@ -80,7 +86,9 @@ class ScoreScreen extends ConsumerWidget {
       categoryName: '${state.players[playerIndex]} - $categoryName',
       currentScore: currentScore,
       onConfirm: (score) {
-        ref.read(yachtProvider.notifier).enterScore(playerIndex, category, score);
+        ref
+            .read(yachtProvider.notifier)
+            .enterScore(playerIndex, category, score);
       },
     );
   }

@@ -19,7 +19,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String playerName(int n) {
-    return '플레이어 $n 이름';
+    return '플레이어 $n';
   }
 
   @override
@@ -117,6 +117,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String pointsSuffix(String score) {
     return '$score점';
+  }
+
+  @override
+  String pokerScoreLabel(String count) {
+    return '$count포커';
   }
 
   @override
