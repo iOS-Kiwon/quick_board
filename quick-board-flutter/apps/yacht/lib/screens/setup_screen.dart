@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../l10n/app_localizations.dart';
 import '../notifiers/yacht_notifier.dart';
 import '../theme/yacht_colors.dart';
+import '../theme/yacht_responsive.dart';
 import '../theme/yacht_text_styles.dart';
 import '../widgets/yacht_button.dart';
 
@@ -53,34 +54,44 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final scale = YachtResponsive.scale(context);
 
     return Scaffold(
       backgroundColor: YachtColors.background,
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 10),
+          padding: EdgeInsets.fromLTRB(24 * scale, 12 * scale, 24 * scale, 10),
           child: YachtButton(label: l.startGame, onPressed: _startGame),
         ),
       ),
       body: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: EdgeInsets.symmetric(
+            horizontal: 24 * scale,
+            vertical: 20 * scale,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l.appName, style: YachtTextStyles.appTitle),
-              const SizedBox(height: 24),
-              Text(l.setupTitle, style: YachtTextStyles.heading),
-              const SizedBox(height: 16),
+              Text(
+                l.appName,
+                style: YachtTextStyles.appTitle.copyWith(fontSize: 28 * scale),
+              ),
+              SizedBox(height: 24 * scale),
+              Text(
+                l.setupTitle,
+                style: YachtTextStyles.heading.copyWith(fontSize: 20 * scale),
+              ),
+              SizedBox(height: 16 * scale),
               _PlayerCountRow(
                 count: _playerCount,
                 label: l.playerCount,
                 onIncrement: _increment,
                 onDecrement: _decrement,
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20 * scale),
               Expanded(
                 child: FocusTraversalGroup(
                   policy: OrderedTraversalPolicy(),
@@ -89,7 +100,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       children: List.generate(_playerCount, (i) {
                         return Padding(
                           padding: EdgeInsets.only(
-                            bottom: i < _playerCount - 1 ? 10 : 0,
+                            bottom: i < _playerCount - 1 ? 10 * scale : 0,
                           ),
                           child: FocusTraversalOrder(
                             order: NumericFocusOrder(i.toDouble()),
@@ -141,9 +152,11 @@ class _PlayerCountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = YachtResponsive.scale(context);
+
     return Row(
       children: [
-        Text(label, style: YachtTextStyles.body),
+        Text(label, style: YachtTextStyles.body.copyWith(fontSize: 16 * scale)),
         const Spacer(),
         IconButton(
           onPressed: onDecrement,
@@ -151,14 +164,19 @@ class _PlayerCountRow extends StatelessWidget {
             Icons.remove_circle_outline,
             color: YachtColors.primary,
           ),
+          iconSize: 24 * scale,
         ),
-        Text('$count', style: YachtTextStyles.heading),
+        Text(
+          '$count',
+          style: YachtTextStyles.heading.copyWith(fontSize: 20 * scale),
+        ),
         IconButton(
           onPressed: onIncrement,
           icon: const Icon(
             Icons.add_circle_outline,
             color: YachtColors.primary,
           ),
+          iconSize: 24 * scale,
         ),
       ],
     );

@@ -6,6 +6,7 @@ import '../models/yacht_category.dart';
 import '../models/yacht_state.dart';
 import '../notifiers/yacht_notifier.dart';
 import '../theme/yacht_colors.dart';
+import '../theme/yacht_responsive.dart';
 import '../theme/yacht_text_styles.dart';
 import '../widgets/score_sheet_table.dart';
 import '../widgets/score_input_bottom_sheet.dart';
@@ -17,6 +18,7 @@ class ScoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
+    final scale = YachtResponsive.scale(context);
     final state = ref.watch(yachtProvider);
 
     if (state.players.isEmpty) {
@@ -27,7 +29,10 @@ class ScoreScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: YachtColors.background,
       appBar: AppBar(
-        title: Text(l.appName),
+        title: Text(
+          l.appName,
+          style: YachtTextStyles.heading.copyWith(fontSize: 22 * scale),
+        ),
         backgroundColor: YachtColors.background,
         elevation: 0,
       ),
@@ -49,7 +54,12 @@ class ScoreScreen extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              padding: EdgeInsets.fromLTRB(
+                16 * scale,
+                16 * scale,
+                16 * scale,
+                10,
+              ),
               child: YachtButton(
                 label: l.endGame,
                 onPressed: () => context.go('/result'),

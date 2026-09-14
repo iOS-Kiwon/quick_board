@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/yacht_category.dart';
 import '../theme/yacht_colors.dart';
+import '../theme/yacht_responsive.dart';
 import '../theme/yacht_text_styles.dart';
 import '../l10n/app_localizations.dart';
 
@@ -22,6 +23,7 @@ class _FixedScoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = YachtResponsive.scale(context);
     final borderColor = isSelected
         ? (isSuccess ? YachtColors.scorePositive : YachtColors.textDim)
         : YachtColors.border;
@@ -37,7 +39,7 @@ class _FixedScoreButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 64,
+        height: 64 * scale,
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(10),
@@ -48,7 +50,7 @@ class _FixedScoreButton extends StatelessWidget {
           label,
           style: YachtTextStyles.button.copyWith(
             color: textColor,
-            fontSize: 16,
+            fontSize: 16 * scale,
           ),
         ),
       ),
@@ -71,13 +73,14 @@ class _ScoreOptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = YachtResponsive.scale(context);
     final isZero = score == 0;
     final selectedColor = isZero
         ? YachtColors.textDim
         : YachtColors.scorePositive;
 
     return SizedBox(
-      height: 52,
+      height: 52 * scale,
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
@@ -90,14 +93,16 @@ class _ScoreOptionButton extends StatelessWidget {
             color: isSelected ? selectedColor : YachtColors.border,
             width: isSelected ? 2 : 1,
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8 * scale),
+          ),
           padding: EdgeInsets.zero,
         ),
         child: Text(
           label,
           style: YachtTextStyles.button.copyWith(
             color: isSelected ? selectedColor : YachtColors.textDim,
-            fontSize: 16,
+            fontSize: 16 * scale,
           ),
         ),
       ),
@@ -192,11 +197,13 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
     List<int> scoreOptions,
     AppLocalizations l,
   ) {
+    final scale = YachtResponsive.scale(context);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
-        20,
-        16,
+        16 * scale,
+        20 * scale,
+        16 * scale,
         _bottomSheetBottomPadding(context),
       ),
       child: Column(
@@ -204,18 +211,18 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.categoryName, style: YachtTextStyles.heading),
-          const SizedBox(height: 20),
+          SizedBox(height: 20 * scale),
           ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.sizeOf(context).height * 0.58,
             ),
             child: GridView.builder(
               shrinkWrap: true,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
-                mainAxisExtent: 52,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                mainAxisExtent: 52 * scale,
+                crossAxisSpacing: 12 * scale,
+                mainAxisSpacing: 12 * scale,
               ),
               itemCount: scoreOptions.length,
               itemBuilder: (_, index) {
@@ -234,7 +241,7 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
               },
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12 * scale),
           _buildCancelButton(context, l),
         ],
       ),
@@ -246,11 +253,13 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
     int fixedScore,
     AppLocalizations l,
   ) {
+    final scale = YachtResponsive.scale(context);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
-        20,
-        16,
+        16 * scale,
+        20 * scale,
+        16 * scale,
         _bottomSheetBottomPadding(context),
       ),
       child: Column(
@@ -258,7 +267,7 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.categoryName, style: YachtTextStyles.heading),
-          const SizedBox(height: 20),
+          SizedBox(height: 20 * scale),
           Row(
             children: [
               Expanded(
@@ -273,7 +282,7 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
                   },
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12 * scale),
               Expanded(
                 child: _FixedScoreButton(
                   label: '✓  ${fixedScore}점',
@@ -288,7 +297,7 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12 * scale),
           _buildCancelButton(context, l),
         ],
       ),
@@ -296,11 +305,13 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
   }
 
   Widget _buildFreeInputSheet(BuildContext context, AppLocalizations l) {
+    final scale = YachtResponsive.scale(context);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
-        20,
-        16,
+        16 * scale,
+        20 * scale,
+        16 * scale,
         _bottomSheetBottomPadding(context),
       ),
       child: Column(
@@ -308,7 +319,7 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.categoryName, style: YachtTextStyles.heading),
-          const SizedBox(height: 4),
+          SizedBox(height: 4 * scale),
           Text(
             l.maxScoreHint(widget.category.maxScore),
             style: YachtTextStyles.bodyDim,
@@ -319,11 +330,11 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
             autofocus: true,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: YachtTextStyles.body,
+            style: YachtTextStyles.body.copyWith(fontSize: 16 * scale),
             decoration: InputDecoration(hintText: l.scoreInputHint),
           ),
           if (_willAutoConvert) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8 * scale),
             Text(
               l.autoConverted(widget.category.maxScore),
               style: YachtTextStyles.bodyDim.copyWith(
@@ -331,7 +342,7 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 20),
+          SizedBox(height: 20 * scale),
           Row(
             children: [
               Expanded(
@@ -340,19 +351,31 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: YachtColors.primary,
                     foregroundColor: YachtColors.text,
+                    minimumSize: Size.fromHeight(52 * scale),
                   ),
-                  child: Text(l.cancelButton, style: YachtTextStyles.button),
+                  child: Text(
+                    l.cancelButton,
+                    style: YachtTextStyles.button.copyWith(
+                      fontSize: 17 * scale,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12 * scale),
               Expanded(
                 child: ElevatedButton(
                   onPressed: _onFreeConfirm,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: YachtColors.primary,
                     foregroundColor: YachtColors.text,
+                    minimumSize: Size.fromHeight(52 * scale),
                   ),
-                  child: Text(l.confirmButton, style: YachtTextStyles.button),
+                  child: Text(
+                    l.confirmButton,
+                    style: YachtTextStyles.button.copyWith(
+                      fontSize: 17 * scale,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -363,6 +386,8 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
   }
 
   Widget _buildCancelButton(BuildContext context, AppLocalizations l) {
+    final scale = YachtResponsive.scale(context);
+
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -370,8 +395,12 @@ class _ScoreInputBottomSheetState extends State<ScoreInputBottomSheet> {
         style: ElevatedButton.styleFrom(
           backgroundColor: YachtColors.primary,
           foregroundColor: YachtColors.text,
+          minimumSize: Size.fromHeight(52 * scale),
         ),
-        child: Text(l.cancelButton, style: YachtTextStyles.button),
+        child: Text(
+          l.cancelButton,
+          style: YachtTextStyles.button.copyWith(fontSize: 17 * scale),
+        ),
       ),
     );
   }
