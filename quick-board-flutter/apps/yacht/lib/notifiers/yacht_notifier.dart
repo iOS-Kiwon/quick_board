@@ -7,11 +7,20 @@ final yachtProvider = StateNotifierProvider<YachtNotifier, YachtState>(
 );
 
 class YachtNotifier extends StateNotifier<YachtState> {
-  YachtNotifier()
-      : super(const YachtState(players: [], scores: {}));
+  YachtNotifier() : super(const YachtState(players: [], scores: {}));
 
-  void startGame(List<String> players) {
-    state = YachtState(players: List.unmodifiable(players), scores: {});
+  void startGame(
+    List<String> players, {
+    Map<int, Map<YachtCategory, int>> initialScores = const {},
+  }) {
+    final scores = <int, Map<YachtCategory, int>>{};
+    for (final entry in initialScores.entries) {
+      scores[entry.key] = Map.unmodifiable(entry.value);
+    }
+    state = YachtState(
+      players: List.unmodifiable(players),
+      scores: Map.unmodifiable(scores),
+    );
   }
 
   void enterScore(int playerIndex, YachtCategory category, int score) {
@@ -22,10 +31,7 @@ class YachtNotifier extends StateNotifier<YachtState> {
     )..[category] = capped;
 
     state = state.copyWith(
-      scores: {
-        ...state.scores,
-        playerIndex: Map.unmodifiable(newPlayerScores),
-      },
+      scores: {...state.scores, playerIndex: Map.unmodifiable(newPlayerScores)},
     );
   }
 
@@ -35,10 +41,7 @@ class YachtNotifier extends StateNotifier<YachtState> {
     )..remove(category);
 
     state = state.copyWith(
-      scores: {
-        ...state.scores,
-        playerIndex: Map.unmodifiable(newPlayerScores),
-      },
+      scores: {...state.scores, playerIndex: Map.unmodifiable(newPlayerScores)},
     );
   }
 

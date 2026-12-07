@@ -65,9 +65,15 @@ APP=yacht ./build.sh ios release    # 환경 변수로 지정
 ./run.sh yacht android           # 요트다이스를 첫 Android 기기/에뮬레이터에서
 ./run.sh skulking R5CX937DAHV    # 특정 기기 ID로
 
-MODE=debug ./run.sh yacht ios    # debug/profile/release 선택
+MODE=debug ./run.sh yacht ios    # 요트다이스 일반 실행
+./demo.sh ios                    # 요트다이스 샘플 데이터 실행
+MODE=debug ./demo.sh ios         # iOS 시뮬레이터에서 샘플 데이터 실행
 SHOW_ADMOB=false ./run.sh yacht  # 광고 OFF로 실행
 ```
+
+`demo.sh`는 요트다이스를 샘플 데이터 모드로 실행합니다. 설정 화면에 이순신, 장보고,
+을지문덕, 강감찬, 광개토대왕이 미리 입력되고, 게임 시작 후 샘플 점수가 자동으로 채워집니다.
+을지문덕이 1등인 결과 화면을 촬영할 때 사용할 수 있습니다. 일반 실행은 `run.sh`를 사용합니다.
 
 > **시뮬레이터에서는 `MODE=debug`가 필요합니다.**
 > iOS 시뮬레이터와 Android 에뮬레이터는 AOT 컴파일을 지원하지 않아

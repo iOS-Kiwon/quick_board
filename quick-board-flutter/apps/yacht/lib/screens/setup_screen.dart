@@ -6,6 +6,7 @@ import '../notifiers/yacht_notifier.dart';
 import '../theme/yacht_colors.dart';
 import '../theme/yacht_responsive.dart';
 import '../theme/yacht_text_styles.dart';
+import '../utils/demo_data.dart';
 import '../widgets/yacht_button.dart';
 
 class SetupScreen extends ConsumerStatefulWidget {
@@ -16,7 +17,7 @@ class SetupScreen extends ConsumerStatefulWidget {
 }
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
-  int _playerCount = 3;
+  int _playerCount = demoDataEnabled ? demoPlayers.length : 3;
   late List<TextEditingController> _controllers;
   late List<FocusNode> _focusNodes;
 
@@ -25,6 +26,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     super.initState();
     _controllers = List.generate(8, (_) => TextEditingController());
     _focusNodes = List.generate(8, (_) => FocusNode());
+    if (demoDataEnabled) {
+      for (var i = 0; i < demoPlayers.length; i++) {
+        _controllers[i].text = demoPlayers[i];
+      }
+    }
   }
 
   @override
@@ -47,7 +53,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       final name = _controllers[i].text.trim();
       return name.isEmpty ? 'P${i + 1}' : name;
     });
-    ref.read(yachtProvider.notifier).startGame(players);
+    ref
+        .read(yachtProvider.notifier)
+        .startGame(
+          players,
+          initialScores: demoDataEnabled ? demoScores : const {},
+        );
     context.go('/score');
   }
 
