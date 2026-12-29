@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/yacht_category.dart';
 import '../models/yacht_state.dart';
 import '../theme/yacht_colors.dart';
+import '../theme/yacht_responsive.dart';
 import '../theme/yacht_text_styles.dart';
 import '../l10n/app_localizations.dart';
 
@@ -10,42 +11,81 @@ class ScoreSheetTable extends StatelessWidget {
     super.key,
     required this.state,
     required this.onCategoryTap,
-    this.hideTotal = false,
   });
 
   final YachtState state;
   final void Function(int playerIndex, YachtCategory category) onCategoryTap;
-  final bool hideTotal;
-
-  static const double _categoryColWidth = 120;
-  static const double _playerColWidth = 70;
-  static const double _rowHeight = 44;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final players = state.players;
+    final scale = YachtResponsive.scale(context);
+    final categoryColWidth = 120 * scale;
+    final playerColWidth = 70 * scale;
+    final rowHeight = 44 * scale;
 
     final rows = [
-      _headerRow(players, l),
-      ...YachtCategory.values.where((c) => c.isUpper).map(
-        (cat) => _categoryRow(cat, players, l, context),
+      _headerRow(
+        players,
+        l,
+        categoryColWidth,
+        playerColWidth,
+        rowHeight,
+        scale,
       ),
-      _autoRow(l.upperSubtotal, players, (i) => state.upperSubtotal(i).toString(), isSubtotal: true),
-      _autoRow(l.bonusLabel, players, (i) {
-        final b = state.bonus(i);
-        return b > 0 ? '+$b' : '0';
-      }, isBonus: true),
-      const Divider(height: 1, thickness: 1, color: YachtColors.border),
-      ...YachtCategory.values.where((c) => !c.isUpper).map(
-        (cat) => _categoryRow(cat, players, l, context),
+      ...YachtCategory.values
+          .where((c) => c.isUpper)
+          .map(
+            (cat) => _categoryRow(
+              cat,
+              players,
+              l,
+              context,
+              categoryColWidth,
+              playerColWidth,
+              rowHeight,
+              scale,
+            ),
+          ),
+      _autoRow(
+        l.upperSubtotal,
+        players,
+        (i) => state.upperSubtotal(i).toString(),
+        categoryColWidth: categoryColWidth,
+        playerColWidth: playerColWidth,
+        rowHeight: rowHeight,
+        scale: scale,
+        isSubtotal: true,
       ),
       _autoRow(
-        l.totalScore,
+        l.bonusLabel,
         players,
-        (i) => hideTotal ? '?' : state.totalScore(i).toString(),
-        isTotal: true,
+        (i) {
+          final b = state.bonus(i);
+          return b > 0 ? '+$b' : '0';
+        },
+        categoryColWidth: categoryColWidth,
+        playerColWidth: playerColWidth,
+        rowHeight: rowHeight,
+        scale: scale,
+        isBonus: true,
       ),
+      const Divider(height: 1, thickness: 1, color: YachtColors.border),
+      ...YachtCategory.values
+          .where((c) => !c.isUpper)
+          .map(
+            (cat) => _categoryRow(
+              cat,
+              players,
+              l,
+              context,
+              categoryColWidth,
+              playerColWidth,
+              rowHeight,
+              scale,
+            ),
+          ),
     ];
 
     return SingleChildScrollView(
@@ -56,10 +96,7 @@ class ScoreSheetTable extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: constraints.maxWidth),
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: rows,
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: rows),
             ),
           ),
         ),
@@ -67,14 +104,34 @@ class ScoreSheetTable extends StatelessWidget {
     );
   }
 
-  Widget _headerRow(List<String> players, AppLocalizations l) {
+  Widget _headerRow(
+    List<String> players,
+    AppLocalizations l,
+    double categoryColWidth,
+    double playerColWidth,
+    double rowHeight,
+    double scale,
+  ) {
     return Container(
       color: YachtColors.card,
       child: Row(
         children: [
-          _cell(l.headerCategory, width: _categoryColWidth, style: YachtTextStyles.tableHeader),
+          _cell(
+            l.headerCategory,
+            width: categoryColWidth,
+            height: rowHeight,
+            style: YachtTextStyles.tableHeader,
+            scale: scale,
+          ),
           ...players.map(
-            (name) => _cell(name, width: _playerColWidth, style: YachtTextStyles.tableHeader, overflow: true),
+            (name) => _cell(
+              name,
+              width: playerColWidth,
+              height: rowHeight,
+              style: YachtTextStyles.tableHeader,
+              scale: scale,
+              overflow: true,
+            ),
           ),
         ],
       ),
@@ -86,19 +143,31 @@ class ScoreSheetTable extends StatelessWidget {
     List<String> players,
     AppLocalizations l,
     BuildContext context,
+    double categoryColWidth,
+    double playerColWidth,
+    double rowHeight,
+    double scale,
   ) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: YachtColors.border, width: 0.5)),
+        border: Border(
+          bottom: BorderSide(color: YachtColors.border, width: 0.5),
+        ),
       ),
       child: Row(
         children: [
-          _cell(_categoryName(cat, l), width: _categoryColWidth, style: YachtTextStyles.categoryName),
+          _cell(
+            _categoryName(cat, l),
+            width: categoryColWidth,
+            height: rowHeight,
+            style: YachtTextStyles.categoryName,
+            scale: scale,
+          ),
           ...List.generate(players.length, (i) {
             final score = state.scores[i]?[cat];
             return GestureDetector(
               onTap: () => onCategoryTap(i, cat),
-              child: _scoreCell(score),
+              child: _scoreCell(score, playerColWidth, rowHeight, scale),
             );
           }),
         ],
@@ -110,9 +179,12 @@ class ScoreSheetTable extends StatelessWidget {
     String label,
     List<String> players,
     String Function(int) getValue, {
+    required double categoryColWidth,
+    required double playerColWidth,
+    required double rowHeight,
+    required double scale,
     bool isSubtotal = false,
     bool isBonus = false,
-    bool isTotal = false,
   }) {
     Color bg = YachtColors.background;
     TextStyle style = YachtTextStyles.body;
@@ -123,30 +195,47 @@ class ScoreSheetTable extends StatelessWidget {
     } else if (isBonus) {
       bg = const Color(0xFF1A1500);
       style = YachtTextStyles.bonus;
-    } else if (isTotal) {
-      bg = const Color(0xFF1A0808);
-      style = YachtTextStyles.heading;
     }
 
     return Container(
       color: bg,
       child: Row(
         children: [
-          _cell(label, width: _categoryColWidth, style: style),
+          _cell(
+            label,
+            width: categoryColWidth,
+            height: rowHeight,
+            style: style,
+            scale: scale,
+          ),
           ...List.generate(players.length, (i) {
-            return _cell(getValue(i), width: _playerColWidth, style: style);
+            return _cell(
+              getValue(i),
+              width: playerColWidth,
+              height: rowHeight,
+              style: style,
+              scale: scale,
+            );
           }),
         ],
       ),
     );
   }
 
-  Widget _scoreCell(int? score) {
+  Widget _scoreCell(
+    int? score,
+    double playerColWidth,
+    double rowHeight,
+    double scale,
+  ) {
     return SizedBox(
-      width: _playerColWidth,
-      height: _rowHeight,
+      width: playerColWidth,
+      height: rowHeight,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: 6 * scale,
+          vertical: 8 * scale,
+        ),
         child: Container(
           decoration: BoxDecoration(
             color: YachtColors.card,
@@ -155,8 +244,14 @@ class ScoreSheetTable extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: score == null
-              ? Text('—', style: YachtTextStyles.bodyDim.copyWith(fontSize: 14))
-              : Text('$score', style: YachtTextStyles.score.copyWith(fontSize: 15)),
+              ? Text(
+                  '—',
+                  style: YachtTextStyles.bodyDim.copyWith(fontSize: 14 * scale),
+                )
+              : Text(
+                  '$score',
+                  style: YachtTextStyles.score.copyWith(fontSize: 15 * scale),
+                ),
         ),
       ),
     );
@@ -165,19 +260,21 @@ class ScoreSheetTable extends StatelessWidget {
   Widget _cell(
     String text, {
     required double width,
+    required double height,
     required TextStyle style,
+    required double scale,
     bool overflow = false,
   }) {
     return SizedBox(
       width: width,
-      height: _rowHeight,
+      height: height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: EdgeInsets.symmetric(horizontal: 8 * scale),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
             text,
-            style: style,
+            style: style.copyWith(fontSize: (style.fontSize ?? 14) * scale),
             overflow: overflow ? TextOverflow.ellipsis : null,
             maxLines: 1,
           ),

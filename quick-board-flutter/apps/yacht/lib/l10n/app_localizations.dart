@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerName.
   ///
   /// In ko, this message translates to:
-  /// **'플레이어 {n} 이름'**
+  /// **'플레이어 {n}'**
   String playerName(int n);
 
   /// No description provided for @startGame.
@@ -313,6 +313,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{score}점'**
   String pointsSuffix(String score);
+
+  /// No description provided for @pokerScoreLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}포커'**
+  String pokerScoreLabel(String count);
 
   /// No description provided for @shareHeader.
   ///

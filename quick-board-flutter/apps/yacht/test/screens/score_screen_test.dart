@@ -67,14 +67,15 @@ Future<ProviderContainer> _pumpScoreScreen(
 }
 
 void main() {
-  testWidgets('광고가 꺼져 있으면 총점이 보이고 바로 결과로 간다', (tester) async {
+  testWidgets('광고가 꺼져 있으면 바로 결과로 간다', (tester) async {
     final ad = _FakeRevealAd(
       isEnabled: false,
       outcome: ScoreRevealOutcome.rewarded,
     );
     await _pumpScoreScreen(tester, ad);
 
-    expect(find.text('50'), findsWidgets);
+    expect(find.text('50'), findsOneWidget);
+    expect(find.text('총점'), findsNothing);
     expect(find.text('?'), findsNothing);
 
     await tester.tap(find.text('🏁 점수 계산하기'));
@@ -92,9 +93,34 @@ void main() {
     );
     await _pumpScoreScreen(tester, ad);
 
-    expect(find.text('?'), findsNWidgets(2));
+    expect(find.text('총점'), findsNothing);
+    expect(find.text('?'), findsNothing);
     expect(find.text('🎬 광고 보고 점수 계산하기'), findsOneWidget);
     expect(ad.preloadCount, 1);
+  });
+
+  testWidgets('태블릿 점수 화면에서 새 점수 선택 UI로 저장해도 광고 공개 흐름이 유지된다',
+      (tester) async {
+    final ad = _FakeRevealAd(
+      isEnabled: true,
+      outcome: ScoreRevealOutcome.rewarded,
+    );
+    final container = await _pumpScoreScreen(tester, ad);
+
+    await tester.tap(find.text('—').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('4점'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(yachtProvider).scores[0]?[YachtCategory.aces], 4);
+    expect(find.text('총점'), findsNothing);
+    expect(ad.showCount, 0);
+
+    await tester.tap(find.text('🎬 광고 보고 점수 계산하기'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('result'), findsOneWidget);
+    expect(ad.showCount, 1);
   });
 
   testWidgets('광고를 끝까지 보면 결과로 간다', (tester) async {

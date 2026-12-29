@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../models/yacht_state.dart';
 import '../notifiers/yacht_notifier.dart';
 import '../theme/yacht_colors.dart';
+import '../theme/yacht_responsive.dart';
 import '../theme/yacht_text_styles.dart';
 import '../theme/yacht_theme.dart';
 import '../widgets/yacht_button.dart';
@@ -28,6 +29,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final state = ref.watch(yachtProvider);
+    final scale = YachtResponsive.scale(context);
 
     if (state.players.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => context.go('/'));
@@ -39,43 +41,46 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     return Scaffold(
       backgroundColor: YachtColors.background,
       appBar: AppBar(
-        title: Text(l.appName),
+        title: Text(
+          l.appName,
+          style: YachtTextStyles.heading.copyWith(fontSize: 22 * scale),
+        ),
         backgroundColor: YachtColors.background,
         elevation: 0,
       ),
       body: SafeArea(
         top: false,
         child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: _ResultBody(ranked: ranked, l: l),
+          padding: EdgeInsets.all(16 * scale),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: _ResultBody(ranked: ranked, l: l),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Builder(
-              builder: (btnContext) => YachtButton(
-                label: _isSharing ? '⏳ ...' : l.shareResult,
-                onPressed: _isSharing
-                    ? null
-                    : () => _shareScreenshot(btnContext, ranked, l),
+              SizedBox(height: 16 * scale),
+              Builder(
+                builder: (btnContext) => YachtButton(
+                  label: _isSharing ? '⏳ ...' : l.shareResult,
+                  onPressed: _isSharing
+                      ? null
+                      : () => _shareScreenshot(btnContext, ranked, l),
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            YachtButton(
-              label: l.playAgain,
-              isSecondary: true,
-              onPressed: () {
-                ref.read(yachtProvider.notifier).resetGame();
-                context.go('/');
-              },
-            ),
-          ],
+              SizedBox(height: 10 * scale),
+              YachtButton(
+                label: l.playAgain,
+                isSecondary: true,
+                onPressed: () {
+                  ref.read(yachtProvider.notifier).resetGame();
+                  context.go('/');
+                },
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -155,15 +160,20 @@ class _ResultBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = YachtResponsive.scale(context);
+
     return Container(
       color: YachtColors.background,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16 * scale),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l.finalResult, style: YachtTextStyles.appTitle),
-          const SizedBox(height: 20),
+          Text(
+            l.finalResult,
+            style: YachtTextStyles.appTitle.copyWith(fontSize: 28 * scale),
+          ),
+          SizedBox(height: 20 * scale),
           ...ranked.map((entry) {
             final (rank, name, score) = entry;
             return _RankRow(rank: rank, name: name, score: score, l: l);
@@ -189,12 +199,18 @@ class _RankRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = YachtResponsive.scale(context);
     final isFirst = rank == 1;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: EdgeInsets.only(bottom: 8 * scale),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16 * scale,
+        vertical: 12 * scale,
+      ),
       decoration: BoxDecoration(
-        color: isFirst ? const Color.fromARGB(40, 0xCC, 0x22, 0x22) : YachtColors.card,
+        color: isFirst
+            ? const Color.fromARGB(40, 0xCC, 0x22, 0x22)
+            : YachtColors.card,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isFirst ? YachtColors.primary : YachtColors.border,
@@ -203,26 +219,29 @@ class _RankRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 40,
+            width: 40 * scale,
             child: Text(
               l.rankLabel(rank),
               style: isFirst
-                  ? YachtTextStyles.heading.copyWith(color: YachtColors.primaryBright)
-                  : YachtTextStyles.bodyDim,
+                  ? YachtTextStyles.heading.copyWith(
+                      color: YachtColors.primaryBright,
+                      fontSize: 20 * scale,
+                    )
+                  : YachtTextStyles.bodyDim.copyWith(fontSize: 16 * scale),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12 * scale),
           Expanded(
             child: Text(
               name,
               style: isFirst
-                  ? YachtTextStyles.heading
-                  : YachtTextStyles.body,
+                  ? YachtTextStyles.heading.copyWith(fontSize: 20 * scale)
+                  : YachtTextStyles.body.copyWith(fontSize: 16 * scale),
             ),
           ),
           Text(
             l.pointsSuffix(score.toString()),
-            style: YachtTextStyles.score,
+            style: YachtTextStyles.score.copyWith(fontSize: 18 * scale),
           ),
         ],
       ),

@@ -43,6 +43,31 @@ void main() {
       });
     });
 
+    group('scoreOptions', () {
+      test('selectable categories expose valid score increments', () {
+        expect(YachtCategory.aces.scoreOptions, equals([0, 1, 2, 3, 4, 5]));
+        expect(YachtCategory.duals.scoreOptions, equals([0, 2, 4, 6, 8, 10]));
+        expect(
+          YachtCategory.triples.scoreOptions,
+          equals([0, 3, 6, 9, 12, 15]),
+        );
+        expect(YachtCategory.quads.scoreOptions, equals([0, 4, 8, 12, 16, 20]));
+        expect(
+          YachtCategory.penta.scoreOptions,
+          equals([0, 5, 10, 15, 20, 25]),
+        );
+        expect(YachtCategory.hexa.scoreOptions, equals([0, 6, 12, 18, 24, 30]));
+        expect(
+          YachtCategory.poker.scoreOptions,
+          equals([0, 4, 8, 12, 16, 20, 24]),
+        );
+      });
+
+      test('choice keeps free input', () {
+        expect(YachtCategory.choice.scoreOptions, isNull);
+      });
+    });
+
     group('fixedScore', () {
       test('smallStraight, largeStraight, yacht have fixed scores', () {
         expect(YachtCategory.smallStraight.fixedScore, equals(15));

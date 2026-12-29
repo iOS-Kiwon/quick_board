@@ -6,7 +6,7 @@
   "@setupTitle": {},
   "playerCount": "플레이어 수",
   "@playerCount": {},
-  "playerName": "플레이어 {n} 이름",
+  "playerName": "플레이어 {n}",
   "@playerName": {
     "placeholders": {
       "n": { "type": "int" }
@@ -95,6 +95,12 @@
   "@pointsSuffix": {
     "placeholders": {
       "score": { "type": "String" }
+    }
+  },
+  "pokerScoreLabel": "{count}포커",
+  "@pokerScoreLabel": {
+    "placeholders": {
+      "count": { "type": "String" }
     }
   },
   "shareHeader": "🎲 요트 다이스 게임 결과 🎲",
