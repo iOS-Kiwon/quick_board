@@ -37,7 +37,7 @@ void main() {
         expect(YachtCategory.choice.maxScore, equals(30));
         expect(YachtCategory.poker.maxScore, equals(24));
         expect(YachtCategory.fullHouse.maxScore, equals(28));
-        expect(YachtCategory.smallStraight.maxScore, equals(30));
+        expect(YachtCategory.smallStraight.maxScore, equals(15));
         expect(YachtCategory.largeStraight.maxScore, equals(30));
         expect(YachtCategory.yacht.maxScore, equals(50));
       });
@@ -45,7 +45,7 @@ void main() {
 
     group('fixedScore', () {
       test('smallStraight, largeStraight, yacht have fixed scores', () {
-        expect(YachtCategory.smallStraight.fixedScore, equals(30));
+        expect(YachtCategory.smallStraight.fixedScore, equals(15));
         expect(YachtCategory.largeStraight.fixedScore, equals(30));
         expect(YachtCategory.yacht.fixedScore, equals(50));
       });
