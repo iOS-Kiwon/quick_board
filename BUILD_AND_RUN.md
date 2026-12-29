@@ -1,7 +1,8 @@
 # 빌드 & 실행 가이드 (Quick Board)
 
 Quick Board 저장소 안의 Flutter 앱들을 실행/빌드하는 방법입니다.
-`build.sh`와 `run.sh`는 실행하면 **가장 먼저 어떤 앱을 다룰지 물어봅니다.**
+`run.sh`는 **게임 → 플랫폼 → 실행 방식 → 광고 여부**를 차례로 물어봅니다.
+`build.sh`는 가장 먼저 어떤 앱을 빌드할지 물어봅니다.
 
 ## 앱 목록
 
@@ -9,15 +10,15 @@ Quick Board 저장소 안의 Flutter 앱들을 실행/빌드하는 방법입니�
 |---|---|---|
 | 앱 ID | `skulking` | `yacht` |
 | 앱 경로 | `quick-board-flutter/apps/skulking` | `quick-board-flutter/apps/yacht` |
-| 지원 플랫폼 | iOS, Android | iOS, Android |
+| 지원 플랫폼 | iOS, Android, Web | iOS, Android, Web |
 | Bundle ID / applicationId | `com.quickboard.skulking` | `com.quickboard.yacht` |
 | 출시 버전 파일 | `release_versions/android.txt`, `ios.txt` | `release_versions/android.txt`, `ios.txt` |
 
 `quick-board-flutter/apps/` 아래에 `pubspec.yaml`이 있는 폴더를 앱으로 인식합니다.
 새 앱을 추가하면 두 스크립트의 선택 목록에 자동으로 나타납니다.
 
-> 기본 빌드와 실행에서 AdMob이 켜집니다.
-> 광고 없이 실행하거나 빌드하려면 `SHOW_ADMOB=false`를 사용하세요.
+> `build.sh`는 기본적으로 광고 ON입니다. `run.sh`·`demo.sh`는 광고 ON/OFF를 물어봅니다.
+> `SHOW_ADMOB=true` 또는 `false`로 미리 지정하면 광고 질문을 건너뜁니다.
 
 ## 빠른 스크립트
 
@@ -55,33 +56,65 @@ APP=yacht ./build.sh ios release    # 환경 변수로 지정
 
 ### 실행
 
+옵션을 외울 필요 없이 저장소 루트에서 실행하세요.
+
 ```bash
-./run.sh                         # 앱 선택 -> 연결된 첫 기기
-./run.sh android                 # 앱 선택 -> 첫 Android 기기/에뮬레이터
-./run.sh ios                     # 앱 선택 -> 첫 iOS 기기/시뮬레이터
-./run.sh all                     # 앱 선택 -> iOS + Android 동시 실행
-
-./run.sh yacht ios               # 요트다이스를 첫 iOS 기기에서
-./run.sh yacht android           # 요트다이스를 첫 Android 기기/에뮬레이터에서
-./run.sh skulking R5CX937DAHV    # 특정 기기 ID로
-
-MODE=debug ./run.sh yacht ios    # 요트다이스 일반 실행
-./demo.sh ios                    # 요트다이스 샘플 데이터 실행
-MODE=debug ./demo.sh ios         # iOS 시뮬레이터에서 샘플 데이터 실행
-SHOW_ADMOB=false ./run.sh yacht  # 광고 OFF로 실행
+./run.sh
+# [1/4] 어떤 게임을 실행할까요?
+#   1) 스컬킹 (skulking)
+#   2) 요트다이스 (yacht)
+# [2/4] 어디에서 실행할까요?
+#   1) Android (연결된 기기/에뮬레이터)
+#   2) iOS (연결된 iPhone/iPad 또는 시뮬레이터)
+#   3) Web (Chrome 브라우저)
+# [3/4] 어떤 방식으로 실행할까요?
+#   1) 개발 (직접 플레이어와 점수 입력)
+#   2) 데모 (샘플 이름·점수 자동 입력) — 요트다이스만 지원
+#   3) release (샘플 데이터 없이 출시 모드로 실행, 모바일은 실기기 필요)
+# [4/4] 광고를 표시할까요?
+#   1) 광고 ON
+#   2) 광고 OFF
 ```
 
-`demo.sh`는 요트다이스를 샘플 데이터 모드로 실행합니다. 설정 화면에 이순신, 장보고,
-을지문덕, 강감찬, 광개토대왕이 미리 입력되고, 게임 시작 후 샘플 점수가 자동으로 채워집니다.
-을지문덕이 1등인 결과 화면을 촬영할 때 사용할 수 있습니다. 일반 실행은 `run.sh`를 사용합니다.
+개발과 데모는 기본 **debug** 모드로 실행합니다. **release**를 선택하면 샘플 데이터
+없이 release 빌드로 실행합니다. iOS·Android의 release 실행에는 실기기가 필요하며,
+Web에서도 release를 선택할 수 있습니다. iOS·Android에서는 연결된 실기기를 먼저
+선택하고, 실기기가 없으면 실행 중인 시뮬레이터/에뮬레이터를 선택합니다.
+Web을 선택하면 Chrome으로 실행합니다.
 
-> **시뮬레이터에서는 `MODE=debug`가 필요합니다.**
-> iOS 시뮬레이터와 Android 에뮬레이터는 AOT 컴파일을 지원하지 않아
-> 기본값인 release 모드로 실행할 수 없습니다. 스크립트가 이 경우를 감지해
-> 빌드 전에 안내하고 중단합니다.
+개발은 빈 설정 화면에서 시작합니다. 요트다이스 데모는 설정 화면에 이순신, 장보고,
+을지문덕, 강감찬, 광개토대왕이 미리 입력되고, 게임 시작 후 샘플 점수가 자동으로
+채워집니다. 스컬킹에는 아직 데모 데이터가 없어 개발 / release 실행을 지원합니다.
 
-> `./run.sh yacht all`이나 `./build.sh yacht`처럼 전체 대상을 고르면
-> 요트다이스도 iOS와 Android 대상을 모두 처리합니다.
+인자·환경 변수로 지정한 항목은 질문을 건너뜁니다. 광고를 미리 지정하지 않으면
+마지막에 광고 ON/OFF를 물어봅니다. Web에서는 선택과 관계없이 AdMob 광고를 표시하지 않습니다.
+
+```bash
+./run.sh yacht ios dev             # 요트다이스 iOS 개발 실행
+./run.sh yacht android demo        # 요트다이스 Android 데모 실행
+./run.sh yacht web demo            # Chrome에서 요트다이스 데모 실행
+./run.sh yacht ios release         # 요트다이스 iOS release 실행
+./run.sh yacht web release         # Chrome에서 release 실행
+./run.sh skulking android dev      # 스컬킹 Android 개발 실행
+./run.sh yacht ios                 # 실행 방식과 광고 여부 질문
+./run.sh ios                       # 게임·실행 방식·광고 여부 질문
+./run.sh skulking R5CX937DAHV dev   # 특정 기기 ID로 실행
+./run.sh yacht all dev             # iOS + Android 동시 실행
+
+MODE=release ./demo.sh ios          # 기존처럼 샘플 데이터를 release 빌드로 확인
+SHOW_ADMOB=true ./run.sh yacht ios release # 질문 없이 광고를 켜고 release 실행
+./demo.sh                          # 요트다이스 데모, 플랫폼과 광고 여부 질문
+./demo.sh web                      # Web 데모 실행
+```
+
+`demo.sh`는 `run.sh`에 요트다이스와 데모 모드를 미리 지정하는 단축 명령입니다.
+터미널 없이 실행할 때는 앱을 지정해야 하며, 대상을 생략하면 `auto`, 실행 방식을
+생략하면 `dev`, 광고 여부를 생략하면 OFF로 실행합니다.
+
+> `MODE=release` 또는 `MODE=profile`을 직접 지정하면 시뮬레이터/에뮬레이터에서는
+> 실행할 수 없습니다. 해당 환경에서는 기본 debug 모드를 사용하세요.
+> 메뉴나 인자로 `release`를 선택하면 `MODE` 설정과 관계없이 release 모드로 실행합니다.
+> `run.sh`는 로컬 실행용입니다. 스토어 제출용 IPA/AAB 생성은 `build.sh`를 사용하세요.
 
 ## 사전 준비
 
