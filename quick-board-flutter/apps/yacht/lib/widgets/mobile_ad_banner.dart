@@ -49,6 +49,7 @@ class _MobileAdBannerState extends State<MobileAdBanner> {
       size: AdSize.banner,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          if (!mounted) return;
           debugPrint(
             '[AdMob] 배너 로드 성공: '
             'adapter=${ad.responseInfo?.mediationAdapterClassName}, '
@@ -56,13 +57,20 @@ class _MobileAdBannerState extends State<MobileAdBanner> {
           );
           setState(() => _isLoaded = true);
         },
+        onAdImpression: (_) => debugPrint('[AdMob] 배너 노출 기록'),
+        onPaidEvent: (_, valueMicros, precision, currencyCode) {
+          debugPrint(
+            '[AdMob] 배너 수익 콜백: valueMicros=$valueMicros, '
+            'currency=$currencyCode, precision=${precision.name}',
+          );
+        },
         onAdFailedToLoad: (ad, error) {
           debugPrint(
             '[AdMob] 배너 로드 실패: code=${error.code}, domain=${error.domain}, '
             'message=${error.message}, responseInfo=${error.responseInfo}',
           );
           ad.dispose();
-          setState(() => _bannerAd = null);
+          if (mounted) setState(() => _bannerAd = null);
         },
       ),
     )..load();

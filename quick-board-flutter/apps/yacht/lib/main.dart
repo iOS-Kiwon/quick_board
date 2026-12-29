@@ -13,17 +13,16 @@ import 'utils/saved_lang.dart';
 import 'utils/tracking.dart';
 import 'widgets/mobile_ad_banner.dart';
 
-const bool showAdMob = bool.fromEnvironment(
-  'SHOW_ADMOB',
-  defaultValue: true,
-);
+const bool showAdMob = bool.fromEnvironment('SHOW_ADMOB', defaultValue: true);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   final overrides = <Override>[];
   if (!kIsWeb && showAdMob) {
-    MobileAds.instance.initialize().then((status) {
+    MobileAds.instance.initialize().then((status) async {
+      final version = await MobileAds.instance.getVersionString();
+      debugPrint('[AdMob] SDK 버전: $version');
       final adapters = status.adapterStatuses.entries
           .map((e) => '${e.key}=${e.value.state.name}(${e.value.description})')
           .join(' | ');
@@ -69,12 +68,7 @@ class YachtApp extends StatelessWidget {
         return Column(
           children: [
             // 상단 인셋은 광고 유무와 무관하게 여기서 소비한다.
-            const SafeArea(
-              bottom: false,
-              left: false,
-              right: false,
-              child: AdBannerWidget(),
-            ),
+            const SafeArea(bottom: false, child: AdBannerWidget()),
             // 아래 화면들이 상단 인셋을 또 넣지 않도록 제거한다.
             // (AppBar는 SafeArea와 별개로 MediaQuery.padding.top을 직접 읽는다)
             Expanded(
