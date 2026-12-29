@@ -131,14 +131,8 @@ abstract class AppLocalizations {
   /// No description provided for @endGame.
   ///
   /// In ko, this message translates to:
-  /// **'🏁 점수 계산하기'**
+  /// **'점수 계산하기'**
   String get endGame;
-
-  /// No description provided for @endGameWithAd.
-  ///
-  /// In ko, this message translates to:
-  /// **'🎬 광고 보고 점수 계산하기'**
-  String get endGameWithAd;
 
   /// No description provided for @adLoading.
   ///

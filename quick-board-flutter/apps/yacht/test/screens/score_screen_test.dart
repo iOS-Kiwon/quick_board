@@ -78,11 +78,12 @@ void main() {
     expect(find.text('총점'), findsNothing);
     expect(find.text('?'), findsNothing);
 
-    await tester.tap(find.text('🏁 점수 계산하기'));
+    await tester.tap(find.text('점수 계산하기'));
     await tester.pumpAndSettle();
 
     expect(find.text('result'), findsOneWidget);
     expect(ad.showCount, 0);
+    expect(find.text('광고를 끝까지 보면 결과를 확인할 수 있어요'), findsNothing);
   });
 
   testWidgets('광고가 켜져 있으면 총점을 가리고 화면에 들어올 때 광고를 미리 불러온다',
@@ -95,7 +96,8 @@ void main() {
 
     expect(find.text('총점'), findsNothing);
     expect(find.text('?'), findsNothing);
-    expect(find.text('🎬 광고 보고 점수 계산하기'), findsOneWidget);
+    expect(find.text('점수 계산하기'), findsOneWidget);
+    expect(find.text('광고를 끝까지 보면 결과를 확인할 수 있어요'), findsNothing);
     expect(ad.preloadCount, 1);
   });
 
@@ -116,7 +118,7 @@ void main() {
     expect(find.text('총점'), findsNothing);
     expect(ad.showCount, 0);
 
-    await tester.tap(find.text('🎬 광고 보고 점수 계산하기'));
+    await tester.tap(find.text('점수 계산하기'));
     await tester.pumpAndSettle();
 
     expect(find.text('result'), findsOneWidget);
@@ -130,7 +132,7 @@ void main() {
     );
     await _pumpScoreScreen(tester, ad);
 
-    await tester.tap(find.text('🎬 광고 보고 점수 계산하기'));
+    await tester.tap(find.text('점수 계산하기'));
     await tester.pumpAndSettle();
 
     expect(find.text('result'), findsOneWidget);
@@ -144,7 +146,7 @@ void main() {
     );
     await _pumpScoreScreen(tester, ad);
 
-    await tester.tap(find.text('🎬 광고 보고 점수 계산하기'));
+    await tester.tap(find.text('점수 계산하기'));
     await tester.pumpAndSettle();
 
     expect(find.text('result'), findsOneWidget);
@@ -157,11 +159,11 @@ void main() {
     );
     await _pumpScoreScreen(tester, ad);
 
-    await tester.tap(find.text('🎬 광고 보고 점수 계산하기'));
+    await tester.tap(find.text('점수 계산하기'));
     await tester.pumpAndSettle();
 
     expect(find.text('result'), findsNothing);
     expect(find.text('광고를 끝까지 보면 점수를 확인할 수 있어요'), findsOneWidget);
-    expect(find.text('🎬 광고 보고 점수 계산하기'), findsOneWidget);
+    expect(find.text('점수 계산하기'), findsOneWidget);
   });
 }

@@ -12,7 +12,8 @@ class RewardedScoreAd implements ScoreRevealAd {
 
   // AdMob 콘솔에서 리워드 광고 단위를 만든 뒤 채움. 비어 있으면 release 빌드에서 광고 없이 점수 공개
   static const String _releaseUnitIdAndroid = '';
-  static const String _releaseUnitIdIos = '';
+  static const String _releaseUnitIdIos =
+      'ca-app-pub-5980133283002959/2145527899';
 
   static const Duration _loadWaitOnTap = Duration(seconds: 5);
 
@@ -97,9 +98,17 @@ class RewardedScoreAd implements ScoreRevealAd {
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) {
+        debugPrint(
+          '[AdMob] 리워드 전체 화면 표시: responseId=${ad.responseInfo?.responseId}',
+        );
+      },
+      onAdImpression: (_) => debugPrint('[AdMob] 리워드 노출 기록'),
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
-        finish(earned ? ScoreRevealOutcome.rewarded : ScoreRevealOutcome.dismissed);
+        finish(
+          earned ? ScoreRevealOutcome.rewarded : ScoreRevealOutcome.dismissed,
+        );
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         debugPrint(

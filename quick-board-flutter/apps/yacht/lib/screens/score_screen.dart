@@ -70,9 +70,7 @@ class _ScoreScreenState extends ConsumerState<ScoreScreen> {
                 10,
               ),
               child: YachtButton(
-                label: _isShowingAd
-                    ? l.adLoading
-                    : (revealAd.isEnabled ? l.endGameWithAd : l.endGame),
+                label: _isShowingAd ? l.adLoading : l.endGame,
                 onPressed: _isShowingAd ? null : () => _revealScores(revealAd, l),
               ),
             ),

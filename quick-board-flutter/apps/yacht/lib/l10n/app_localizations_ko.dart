@@ -26,10 +26,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get startGame => '🎲 게임 시작';
 
   @override
-  String get endGame => '🏁 점수 계산하기';
-
-  @override
-  String get endGameWithAd => '🎬 광고 보고 점수 계산하기';
+  String get endGame => '점수 계산하기';
 
   @override
   String get adLoading => '광고 불러오는 중...';
