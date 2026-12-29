@@ -60,3 +60,11 @@ quick-board/
 | 테마 색상 | `style.css` — `:root {}` CSS 변수 |
 | 공통 스타일 | `style.css` |
 | 스컬킹 전용 스타일 | `games/skulking/skulking.css` |
+
+## Flutter 앱 리워드 광고와 UX
+
+- 요트다이스와 스컬킹 모두 최종 점수 계산 전 보상형(Rewarded) 광고를 사용합니다. 보상형 전면 광고로 임의 변경하지 않습니다.
+- 스컬킹의 iOS·Android 출시용 보상형 광고 ID는 `quick-board-flutter/apps/skulking/lib/ads/rewarded_score_ad.dart`에서 관리합니다. debug/profile은 Google 테스트 광고를 사용합니다.
+- 광고 시청 완료 시 결과로 이동하고, 로드/표시 실패 시에도 결과를 공개합니다. 보상 전에 닫힌 경우는 점수 화면에 남아 안내합니다. Web과 `SHOW_ADMOB=false`에서는 광고 없이 바로 결과로 이동합니다.
+- 점수 계산 버튼 문구는 광고 여부와 관계없이 `점수 계산하기`로 사용합니다.
+- 점수 계산 버튼 주변에는 광고 시청 후 결과 공개 안내 문구를 표시하지 않습니다.

@@ -11,12 +11,14 @@ class ScoreboardTable extends StatelessWidget {
     required this.scores,
     required this.currentRound,
     required this.totalScores,
+    this.hideTotals = false,
   });
 
   final List<String> players;
   final Map<int, Map<int, PlayerScore>> scores;
   final int currentRound;
   final List<int> totalScores;
+  final bool hideTotals;
 
   static const double _roundColumnWidth = 50.0;
   static const double _minPlayerColumnWidth = 64.0;
@@ -28,13 +30,18 @@ class ScoreboardTable extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth;
-        final minTotal = _roundColumnWidth + _minPlayerColumnWidth * players.length;
+        final minTotal =
+            _roundColumnWidth + _minPlayerColumnWidth * players.length;
 
         if (available >= minTotal) {
           // 화면 폭에 꽉 차도록 분배
           final playerColWidth =
               (available - _roundColumnWidth) / players.length;
-          return _buildTable(l, playerColWidth: playerColWidth, totalWidth: available);
+          return _buildTable(
+            l,
+            playerColWidth: playerColWidth,
+            totalWidth: available,
+          );
         }
 
         // 가로 스크롤 모드
@@ -153,7 +160,11 @@ class ScoreboardTable extends StatelessWidget {
           ...totalScores.map(
             (t) => SizedBox(
               width: playerColWidth,
-              child: Center(child: ScoreCard(score: t)),
+              child: Center(
+                child: hideTotals
+                    ? Text('?', style: AppTextStyles.subheading)
+                    : ScoreCard(score: t),
+              ),
             ),
           ),
         ],

@@ -30,7 +30,9 @@
   "bonus": "보너스",
   "roundScore": "점수",
   "nextRound": "다음 라운드 ▶",
-  "endGame": "🏁 게임 종료",
+  "endGame": "점수 계산하기",
+  "adLoading": "광고 불러오는 중...",
+  "adNotCompleted": "광고를 끝까지 보면 점수를 확인할 수 있어요",
   "tricksTotal": "획득승 합계: {sum} / {round}",
   "@tricksTotal": {
     "placeholders": {
