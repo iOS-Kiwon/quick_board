@@ -10,10 +10,12 @@ class ScoreSheetTable extends StatelessWidget {
     super.key,
     required this.state,
     required this.onCategoryTap,
+    this.hideTotal = false,
   });
 
   final YachtState state;
   final void Function(int playerIndex, YachtCategory category) onCategoryTap;
+  final bool hideTotal;
 
   static const double _categoryColWidth = 120;
   static const double _playerColWidth = 70;
@@ -38,7 +40,12 @@ class ScoreSheetTable extends StatelessWidget {
       ...YachtCategory.values.where((c) => !c.isUpper).map(
         (cat) => _categoryRow(cat, players, l, context),
       ),
-      _autoRow(l.totalScore, players, (i) => state.totalScore(i).toString(), isTotal: true),
+      _autoRow(
+        l.totalScore,
+        players,
+        (i) => hideTotal ? '?' : state.totalScore(i).toString(),
+        isTotal: true,
+      ),
     ];
 
     return SingleChildScrollView(

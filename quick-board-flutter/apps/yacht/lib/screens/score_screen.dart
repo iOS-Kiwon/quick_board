@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../ads/score_reveal_ad.dart';
 import '../l10n/app_localizations.dart';
 import '../models/yacht_category.dart';
 import '../models/yacht_state.dart';
@@ -11,13 +12,27 @@ import '../widgets/score_sheet_table.dart';
 import '../widgets/score_input_bottom_sheet.dart';
 import '../widgets/yacht_button.dart';
 
-class ScoreScreen extends ConsumerWidget {
+class ScoreScreen extends ConsumerStatefulWidget {
   const ScoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ScoreScreen> createState() => _ScoreScreenState();
+}
+
+class _ScoreScreenState extends ConsumerState<ScoreScreen> {
+  bool _isShowingAd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(scoreRevealAdProvider).preload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final state = ref.watch(yachtProvider);
+    final revealAd = ref.watch(scoreRevealAdProvider);
 
     if (state.players.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => context.go('/'));
@@ -38,21 +53,46 @@ class ScoreScreen extends ConsumerWidget {
             Expanded(
               child: ScoreSheetTable(
                 state: state,
-                onCategoryTap: (playerIndex, category) => _openScoreInput(
-                    context, ref, state, playerIndex, category, l),
+                hideTotal: revealAd.isEnabled,
+                onCategoryTap: (playerIndex, category) =>
+                    _openScoreInput(context, state, playerIndex, category, l),
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: YachtButton(
-                label: l.endGame,
-                onPressed: () => context.go('/result'),
+                label: _isShowingAd
+                    ? l.adLoading
+                    : (revealAd.isEnabled ? l.endGameWithAd : l.endGame),
+                onPressed: _isShowingAd ? null : () => _revealScores(revealAd, l),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _revealScores(ScoreRevealAd revealAd, AppLocalizations l) async {
+    if (!revealAd.isEnabled) {
+      context.go('/result');
+      return;
+    }
+
+    setState(() => _isShowingAd = true);
+    final outcome = await revealAd.show();
+    if (!mounted) return;
+    setState(() => _isShowingAd = false);
+
+    switch (outcome) {
+      case ScoreRevealOutcome.rewarded:
+      case ScoreRevealOutcome.unavailable:
+        context.go('/result');
+      case ScoreRevealOutcome.dismissed:
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l.adNotCompleted)));
+    }
   }
 
   int _countFilled(YachtState state) {
@@ -65,7 +105,6 @@ class ScoreScreen extends ConsumerWidget {
 
   void _openScoreInput(
     BuildContext context,
-    WidgetRef ref,
     YachtState state,
     int playerIndex,
     YachtCategory category,

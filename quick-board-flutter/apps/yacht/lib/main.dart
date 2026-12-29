@@ -4,6 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:quick_board_core/quick_board_core.dart';
+import 'ads/rewarded_score_ad.dart';
+import 'ads/score_reveal_ad.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/yacht_theme.dart';
@@ -19,6 +21,7 @@ const bool showAdMob = bool.fromEnvironment(
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
+  final overrides = <Override>[];
   if (!kIsWeb && showAdMob) {
     MobileAds.instance.initialize().then((status) {
       final adapters = status.adapterStatuses.entries
@@ -27,9 +30,10 @@ void main() {
       debugPrint('[AdMob] SDK 초기화 완료: $adapters');
     });
     AdBannerWidget.mobileAdBuilder = () => const MobileAdBanner();
+    overrides.add(scoreRevealAdProvider.overrideWithValue(RewardedScoreAd()));
   }
 
-  runApp(const ProviderScope(child: YachtApp()));
+  runApp(ProviderScope(overrides: overrides, child: const YachtApp()));
 
   // ATT 다이얼로그는 앱이 frontmost 상태가 된 뒤에만 표시되므로 첫 프레임 이후에 요청한다.
   WidgetsBinding.instance.addPostFrameCallback((_) {
