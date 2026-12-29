@@ -7,7 +7,9 @@ set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPS_DIR="$ROOT_DIR/quick-board-flutter/apps"
 MODE="${MODE:-release}"
-SHOW_ADMOB="${SHOW_ADMOB:-true}"
+SHOW_ADMOB="${SHOW_ADMOB:-false}"
+# demo.sh에서만 true로 주입한다. 일반 실행은 항상 데모 데이터 없이 시작한다.
+DEMO_DATA="${DEMO_DATA:-false}"
 
 export PATH="/Users/yee/Programs/flutter/bin:/opt/homebrew/bin:$PATH"
 
@@ -41,7 +43,7 @@ Quick Board — Flutter 앱 실행 스크립트
 환경 변수:
   APP=skulking|yacht           앱 선택. 지정하면 묻지 않습니다
   MODE=release|debug|profile   기본 release. iOS 시뮬레이터는 debug만 됩니다
-  SHOW_ADMOB=true|false        기본 true. 광고 없이 실행할 때 false
+  SHOW_ADMOB=true|false        기본 false. 광고를 켜려면 true
 EOF
 }
 
@@ -124,6 +126,12 @@ else
   exit 1
 fi
 
+case "$DEMO_DATA" in
+  true|TRUE|True|yes|YES|Yes|y|Y|1) DEMO_DATA=true ;;
+  false|FALSE|False|no|NO|No|n|N|0) DEMO_DATA=false ;;
+  *) err "DEMO_DATA는 true 또는 false여야 합니다: $DEMO_DATA"; exit 1 ;;
+esac
+
 APP_DIR="$APPS_DIR/$APP"
 TARGET="${1:-auto}"
 
@@ -137,14 +145,6 @@ mode_flag() {
     debug|profile|release) printf -- "--%s" "$MODE" ;;
     *) err "알 수 없는 MODE: $MODE (debug | profile | release)"; exit 1 ;;
   esac
-}
-
-dart_defines() {
-  if [ "$SHOW_ADMOB" = "true" ]; then
-    printf -- "--dart-define=SHOW_ADMOB=true"
-  else
-    printf -- "--dart-define=SHOW_ADMOB=false"
-  fi
 }
 
 pick_device() {
@@ -199,15 +199,15 @@ run_device() {
     return 1
   fi
 
-  run_args=("$(mode_flag)" "$(dart_defines)" -d "$device_id")
-  info "$label 실행: mode=$MODE, SHOW_ADMOB=$SHOW_ADMOB, device=$device_id"
+  run_args=("$(mode_flag)" "--dart-define=SHOW_ADMOB=$SHOW_ADMOB" "--dart-define=DEMO_DATA=$DEMO_DATA" -d "$device_id")
+  info "$label 실행: mode=$MODE, SHOW_ADMOB=$SHOW_ADMOB, DEMO_DATA=$DEMO_DATA, device=$device_id"
   flutter run "${run_args[@]}"
 }
 
 case "$TARGET" in
   auto)
-    info "연결된 첫 기기에서 실행: mode=$MODE, SHOW_ADMOB=$SHOW_ADMOB"
-    flutter run "$(mode_flag)" "$(dart_defines)"
+    info "연결된 첫 기기에서 실행: mode=$MODE, SHOW_ADMOB=$SHOW_ADMOB, DEMO_DATA=$DEMO_DATA"
+    flutter run "$(mode_flag)" "--dart-define=SHOW_ADMOB=$SHOW_ADMOB" "--dart-define=DEMO_DATA=$DEMO_DATA"
     ;;
   ios|android)
     [ -d "$APP_DIR/$TARGET" ] || {

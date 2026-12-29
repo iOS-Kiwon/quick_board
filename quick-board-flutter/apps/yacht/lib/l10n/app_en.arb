@@ -6,7 +6,7 @@
   "@setupTitle": {},
   "playerCount": "Players",
   "@playerCount": {},
-  "playerName": "Player {n} name",
+  "playerName": "Player {n}",
   "@playerName": {
     "placeholders": {
       "n": { "type": "int" }
@@ -89,6 +89,12 @@
   "@pointsSuffix": {
     "placeholders": {
       "score": { "type": "String" }
+    }
+  },
+  "pokerScoreLabel": "{count} Poker",
+  "@pokerScoreLabel": {
+    "placeholders": {
+      "count": { "type": "String" }
     }
   },
   "shareHeader": "🎲 Yacht Dice Results 🎲",
