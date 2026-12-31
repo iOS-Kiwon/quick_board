@@ -95,13 +95,13 @@ void main() {
               YachtCategory.choice: 25,
               YachtCategory.poker: 20,
               YachtCategory.fullHouse: 18,
-              YachtCategory.smallStraight: 30,
+              YachtCategory.smallStraight: 15,
               YachtCategory.largeStraight: 0,
               YachtCategory.yacht: 50,
             },
           },
         );
-        expect(state.lowerTotal(0), equals(143)); // 25+20+18+30+0+50
+        expect(state.lowerTotal(0), equals(128)); // 25+20+18+15+0+50
       });
     });
 

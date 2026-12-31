@@ -14,8 +14,12 @@
   },
   "startGame": "🎲 Start Game",
   "@startGame": {},
-  "endGame": "🏁 End Game",
+  "endGame": "Calculate Scores",
   "@endGame": {},
+  "adLoading": "Loading ad...",
+  "@adLoading": {},
+  "adNotCompleted": "Watch the ad to the end to see the scores",
+  "@adNotCompleted": {},
   "progressLabel": "{filled}/{total} categories filled",
   "@progressLabel": {
     "placeholders": {

@@ -30,7 +30,9 @@
   "bonus": "Bonus",
   "roundScore": "Score",
   "nextRound": "Next Round ▶",
-  "endGame": "🏁 End Game",
+  "endGame": "Calculate Scores",
+  "adLoading": "Loading ad...",
+  "adNotCompleted": "Watch the ad to the end to see the scores",
   "tricksTotal": "Tricks total: {sum} / {round}",
   "@tricksTotal": {
     "placeholders": {

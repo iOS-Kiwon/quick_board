@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quick_board_core/quick_board_core.dart';
+import '../ads/score_reveal_ad.dart';
 import '../l10n/app_localizations.dart';
 import '../models/player_score.dart';
 import '../models/skulking_state.dart';
@@ -11,27 +12,43 @@ import '../widgets/score_input_table.dart';
 import '../widgets/scoreboard_table.dart';
 import '../widgets/tricks_sum_indicator.dart';
 
-class GameScreen extends ConsumerWidget {
+class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends ConsumerState<GameScreen> {
+  bool _isShowingAd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(scoreRevealAdProvider).preload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(skulkingProvider);
+    final revealAd = ref.watch(scoreRevealAdProvider);
     final notifier = ref.read(skulkingProvider.notifier);
     final l = AppLocalizations.of(context)!;
+    if (state.players.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/');
+      });
+      return const SizedBox.shrink();
+    }
     final r = state.currentRound;
     final isOnLatest = r == state.maxVisitedRound;
     final canAdvance = state.isSumValid && isOnLatest && r < kMaxRounds;
 
     final savedScores = <int, PlayerScore?>{
-      for (var i = 0; i < state.players.length; i++)
-        i: state.scores[i]?[r],
+      for (var i = 0; i < state.players.length; i++) i: state.scores[i]?[r],
     };
 
-    final totals = List.generate(
-      state.players.length,
-      state.totalScore,
-    );
+    final totals = List.generate(state.players.length, state.totalScore);
 
     return Scaffold(
       body: SafeArea(
@@ -47,10 +64,7 @@ class GameScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          '$r / $kMaxRounds',
-                          style: AppTextStyles.heading,
-                        ),
+                        Text('$r / $kMaxRounds', style: AppTextStyles.heading),
                         const Spacer(),
                         IconButton(
                           onPressed: r > 1
@@ -85,24 +99,23 @@ class GameScreen extends ConsumerWidget {
                           notifier.updateScore(i, r, score),
                     ),
                     const SizedBox(height: 12),
-                    TricksSumIndicator(
-                      sum: state.actualWinsSum(),
-                      round: r,
-                    ),
+                    TricksSumIndicator(sum: state.actualWinsSum(), round: r),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 12,
+                      runSpacing: 12,
                       children: [
                         if (canAdvance)
                           AppButton(
                             label: l.nextRound,
                             onPressed: notifier.advanceRound,
                           ),
-                        const SizedBox(width: 12),
                         AppButton(
-                          label: l.endGame,
+                          label: _isShowingAd ? l.adLoading : l.endGame,
                           variant: AppButtonVariant.danger,
-                          onPressed: () => context.go('/result'),
+                          isEnabled: !_isShowingAd,
+                          onPressed: () => _revealScores(revealAd, l),
                         ),
                       ],
                     ),
@@ -125,6 +138,7 @@ class GameScreen extends ConsumerWidget {
                       scores: state.scores,
                       currentRound: r,
                       totalScores: totals,
+                      hideTotals: revealAd.isEnabled,
                     ),
                   ],
                 ),
@@ -134,5 +148,34 @@ class GameScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _revealScores(ScoreRevealAd revealAd, AppLocalizations l) async {
+    if (_isShowingAd) return;
+    if (!revealAd.isEnabled) {
+      context.go('/result');
+      return;
+    }
+
+    setState(() => _isShowingAd = true);
+    ScoreRevealOutcome outcome;
+    try {
+      outcome = await revealAd.show();
+    } catch (error) {
+      debugPrint('[AdMob] 리워드 표시 오류: $error');
+      outcome = ScoreRevealOutcome.unavailable;
+    }
+    if (!mounted) return;
+    setState(() => _isShowingAd = false);
+
+    switch (outcome) {
+      case ScoreRevealOutcome.rewarded:
+      case ScoreRevealOutcome.unavailable:
+        context.go('/result');
+      case ScoreRevealOutcome.dismissed:
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l.adNotCompleted)));
+    }
   }
 }

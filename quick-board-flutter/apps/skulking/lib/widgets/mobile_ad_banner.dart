@@ -44,11 +44,22 @@ class _MobileAdBannerState extends State<MobileAdBanner> {
       request: AdRequest(nonPersonalizedAds: !authorized),
       size: AdSize.banner,
       listener: BannerAdListener(
-        onAdLoaded: (_) => setState(() => _isLoaded = true),
+        onAdLoaded: (_) {
+          if (!mounted) return;
+          debugPrint('[AdMob] 배너 로드 성공');
+          setState(() => _isLoaded = true);
+        },
+        onAdImpression: (_) => debugPrint('[AdMob] 배너 노출 기록'),
+        onPaidEvent: (_, valueMicros, precision, currencyCode) {
+          debugPrint(
+            '[AdMob] 배너 수익 콜백: valueMicros=$valueMicros, '
+            'currency=$currencyCode, precision=${precision.name}',
+          );
+        },
         onAdFailedToLoad: (ad, error) {
           debugPrint('[AdMob] 배너 로드 실패: ${error.code} / ${error.message}');
           ad.dispose();
-          setState(() => _bannerAd = null);
+          if (mounted) setState(() => _bannerAd = null);
         },
       ),
     )..load();

@@ -60,7 +60,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextRound => 'Next Round ▶';
 
   @override
-  String get endGame => '🏁 End Game';
+  String get endGame => 'Calculate Scores';
+
+  @override
+  String get adLoading => 'Loading ad...';
+
+  @override
+  String get adNotCompleted => 'Watch the ad to the end to see the scores';
 
   @override
   String tricksTotal(int sum, int round) {

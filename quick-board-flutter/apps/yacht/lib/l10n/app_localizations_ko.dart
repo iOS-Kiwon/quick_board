@@ -26,7 +26,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get startGame => '🎲 게임 시작';
 
   @override
-  String get endGame => '🏁 게임 종료';
+  String get endGame => '점수 계산하기';
+
+  @override
+  String get adLoading => '광고 불러오는 중...';
+
+  @override
+  String get adNotCompleted => '광고를 끝까지 보면 점수를 확인할 수 있어요';
 
   @override
   String progressLabel(int filled, int total) {

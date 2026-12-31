@@ -26,7 +26,7 @@ extension YachtCategoryX on YachtCategory {
     YachtCategory.choice => 30,
     YachtCategory.poker => 24,
     YachtCategory.fullHouse => 28,
-    YachtCategory.smallStraight => 30,
+    YachtCategory.smallStraight => 15,
     YachtCategory.largeStraight => 30,
     YachtCategory.yacht => 50,
   };
@@ -43,7 +43,7 @@ extension YachtCategoryX on YachtCategory {
   };
 
   int? get fixedScore => switch (this) {
-    YachtCategory.smallStraight => 30,
+    YachtCategory.smallStraight => 15,
     YachtCategory.largeStraight => 30,
     YachtCategory.yacht => 50,
     _ => null,

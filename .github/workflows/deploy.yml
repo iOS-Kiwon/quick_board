@@ -22,7 +22,8 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.32.0'
+          # yacht/pubspec.lock의 Flutter >=3.44.0 / Dart >=3.12.0 요구사항과 맞춘다.
+          flutter-version: '3.44.4'
           channel: stable
 
       - name: Install dependencies (skulking)

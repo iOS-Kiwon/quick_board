@@ -26,7 +26,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startGame => '🎲 Start Game';
 
   @override
-  String get endGame => '🏁 End Game';
+  String get endGame => 'Calculate Scores';
+
+  @override
+  String get adLoading => 'Loading ad...';
+
+  @override
+  String get adNotCompleted => 'Watch the ad to the end to see the scores';
 
   @override
   String progressLabel(int filled, int total) {
